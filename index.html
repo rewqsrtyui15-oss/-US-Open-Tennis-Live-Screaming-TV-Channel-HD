@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>US Open Tennis 🔴 Live Streaming HD</title>
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-red: #ff0000;
+            --dark-bg: #0f0f0f;
+            --text-color: #ffffff;
+        }
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            text-align: center;
+        }
+
+        /* Top Ad Section */
+        .ad-top {
+            margin: 10px auto;
+            text-align: center;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        /* Header Info */
+        .header-info {
+            padding: 10px;
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+        }
+        .header-info h1 {
+            font-size: 1.2rem;
+            margin: 5px 0;
+            color: #fff;
+            text-transform: uppercase;
+        }
+        .header-info p {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin: 3px 0;
+        }
+
+        /* Video Player Container */
+        .video-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            margin: 20px auto;
+            aspect-ratio: 16/9;
+            background: #000;
+            border: 1px solid #333;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        /* Image Slideshow inside Player */
+        .slide-img {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+            z-index: 1;
+        }
+        .slide-img.active {
+            opacity: 0.6; /* Slightly dark to make text visible */
+        }
+
+        /* Player Overlays */
+        .overlay-top-left {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            background: rgba(0,0,0,0.6);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+        .live-dot {
+            width: 10px;
+            height: 10px;
+            background-color: var(--primary-red);
+            border-radius: 50%;
+            margin-right: 8px;
+            animation: blink 1.5s infinite;
+        }
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        .overlay-top-right {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            z-index: 5;
+            background: rgba(0,0,0,0.6);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-weight: bold;
+            color: #fff;
+            border: 1px solid #fff;
+            font-size: 12px;
+        }
+
+        /* Center Play Button */
+        .center-play {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 6;
+            font-size: 80px;
+            color: rgba(255, 255, 255, 0.9);
+            filter: drop-shadow(0 0 10px rgba(0,0,0,0.7));
+            transition: transform 0.2s;
+        }
+        .video-wrapper:hover .center-play {
+            transform: translate(-50%, -50%) scale(1.1);
+            color: #ff0000;
+        }
+
+        /* Fake Controls Bottom */
+        .controls-bar {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 50px;
+            background: rgba(0,0,0,0.8);
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            padding: 0 15px;
+            box-sizing: border-box;
+            gap: 15px;
+        }
+        .control-icon {
+            color: #fff;
+            font-size: 18px;
+            cursor: pointer;
+        }
+        .time-display {
+            font-size: 14px;
+            font-family: monospace;
+        }
+        .progress-bar {
+            flex-grow: 1;
+            height: 5px;
+            background: #555;
+            position: relative;
+            border-radius: 5px;
+        }
+        .progress-fill {
+            width: 65%; /* Fake progress */
+            height: 100%;
+            background: var(--primary-red);
+            border-radius: 5px;
+        }
+        .live-indicator {
+            color: var(--primary-red);
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .live-indicator::before {
+            content: '';
+            display: block;
+            width: 8px;
+            height: 8px;
+            background: var(--primary-red);
+            border-radius: 50%;
+        }
+        .quality-hd {
+            border: 1px solid #fff;
+            padding: 1px 4px;
+            font-size: 10px;
+            border-radius: 2px;
+        }
+
+        /* Loading Spinner (Hidden by default) */
+        .loading-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 20;
+            display: none; /* Hidden */
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+        }
+        .spinner {
+            border: 5px solid #333;
+            border-top: 5px solid var(--primary-red);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+        /* Action Buttons */
+        .cta-container {
+            margin: 20px 0;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        .btn-live {
+            background-color: var(--primary-red);
+            color: white;
+            padding: 15px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            border: 2px solid #cc0000;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+            animation: zoomPulse 1.5s infinite ease-in-out;
+        }
+        @keyframes zoomPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .create-acc-btn {
+            background-color: #28a745;
+            color: white;
+            padding: 12px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            text-decoration: none;
+            border-radius: 5px;
+            display: inline-block;
+            margin-top: 20px;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        /* Supported Devices */
+        .devices-list {
+            margin: 20px 0;
+            color: #ccc;
+        }
+        .devices-icons {
+            font-size: 24px;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        /* SEO Text */
+        .seo-text {
+            font-size: 14px;
+            color: #999;
+            margin: 10px auto;
+            max-width: 800px;
+            line-height: 1.5;
+            padding: 0 15px;
+        }
+
+        /* Telegram */
+        .telegram-box {
+            background: #202020;
+            padding: 15px;
+            margin: 20px auto;
+            max-width: 600px;
+            border-radius: 8px;
+            border: 1px solid #333;
+        }
+        .telegram-link {
+            color: #0088cc;
+            font-size: 18px;
+            font-weight: bold;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* Bottom Ads */
+        .ad-bottom {
+            margin: 10px auto;
+            padding: 10px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- TOP AD CODE -->
+    <div class="ad-top">
+        <ins style="width: 728px;height:90px" data-width="728" data-height="90" class="y79ef11e6ed" data-domain="//data527.click" data-affquery="/fdcbf425786dd32dbf0a/79ef11e6ed/?placementName=default"><script src="//data527.click/js/responsive.js" async></script></ins> 
+    </div>
+
+    <!-- Header Section -->
+    <div class="header-info">
+        <h1>US Open Tennis 🔴 Live Streaming TV Channel HD LIVE</h1>
+        <p>Dubai Open - Day 4</p>
+        <p>📅 Date: Today 18 Feb 2026 | 📍 Venue: Beesands Devon, US, UK, JP, PK & World</p>
+    </div>
+
+    <!-- MAIN PLAYER SECTION -->
+    <div class="video-wrapper" id="videoPlayer" onclick="handleClick()">
+        
+        <!-- Loading Overlay (Visible on click) -->
+        <div class="loading-overlay" id="loadingScreen">
+            <div class="spinner"></div>
+            <p style="margin-top:10px;">Connecting to Live Feed...</p>
+        </div>
+
+        <!-- Scrolling Images (Crossfade) -->
+        <!-- আমি এখানে হাই-কোয়ালিটি টেনিস ইমেজ ব্যবহার করেছি -->
+        <img src="https://images.unsplash.com/photo-1595435934249-5df7ed86e1c0?auto=format&fit=crop&w=800&q=80" class="slide-img active" alt="Tennis 1">
+        <img src="https://images.unsplash.com/photo-1622279457486-62dcc4a431d6?auto=format&fit=crop&w=800&q=80" class="slide-img" alt="Tennis 2">
+        <img src="https://images.unsplash.com/photo-1531315630201-bb15dbbe169b?auto=format&fit=crop&w=800&q=80" class="slide-img" alt="Tennis Crowd">
+
+        <!-- Top Left: LIVE Button -->
+        <div class="overlay-top-left">
+            <div class="live-dot"></div> LIVE
+        </div>
+
+        <!-- Top Right: HD Quality -->
+        <div class="overlay-top-right">
+            HD 4K
+        </div>
+
+        <!-- Center: Youtube Play Icon -->
+        <div class="center-play">
+            <i class="fa-brands fa-youtube"></i>
+        </div>
+
+        <!-- Bottom Controls -->
+        <div class="controls-bar">
+            <!-- 1. Play Button -->
+            <div class="control-icon"><i class="fa fa-play"></i></div>
+            
+            <!-- 2. LIVE Indicator -->
+            <div class="live-indicator">LIVE</div>
+            
+            <!-- 3. Current Time -->
+            <div class="time-display">00:00:00</div>
+            
+            <!-- 4. Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill"></div>
+            </div>
+            
+            <!-- 5. Quality Selector -->
+            <div class="control-icon"><span class="quality-hd">HD</span></div>
+            
+            <!-- 6. Volume -->
+            <div class="control-icon"><i class="fa fa-volume-up"></i></div>
+            
+            <!-- 7. Fullscreen -->
+            <div class="control-icon"><i class="fa fa-expand"></i></div>
+        </div>
+    </div>
+
+    <!-- BUTTONS SECTION -->
+    <div class="cta-container">
+        <a href="https://cjewz.com/af?o=90e6a262cca6f727440726dc5cbb1346:2881398a1b42c91c73977bdfcc022b7e&img=328&kw=329" class="btn-live">
+            <i class="fa fa-circle-play"></i> GO LIVE
+        </a>
+        <a href="https://cjewz.com/af?o=90e6a262cca6f727440726dc5cbb1346:2881398a1b42c91c73977bdfcc022b7e&img=328&kw=329" class="btn-live">
+            <i class="fa fa-tv"></i> WATCH LIVE NOW
+        </a>
+    </div>
+
+    <!-- Supported Devices & SEO Text -->
+    <div class="devices-list">
+        <p class="seo-text">
+            Live Stream on Today Stream Online, TV Coverage, Replays, Highlights from Anywhere at Anytime. Optimized for PC, Mac, iPad, iPhone, Android, PS4, Xbox One, and Smart TVs.
+        </p>
+        <div class="devices-icons">
+            <i class="fa-brands fa-android" title="Android"></i>
+            <i class="fa-brands fa-apple" title="iOS"></i>
+            <i class="fa-brands fa-windows" title="Windows"></i>
+            <i class="fa-brands fa-chrome" title="Web Browser"></i>
+            <i class="fa-solid fa-tv" title="Smart TV"></i>
+        </div>
+    </div>
+
+    <!-- CREATE FREE ACCOUNT BUTTON -->
+    <a href="https://cjewz.com/af?o=90e6a262cca6f727440726dc5cbb1346:2881398a1b42c91c73977bdfcc022b7e&img=328&kw=329" class="create-acc-btn">
+        CREATE A FREE ACCOUNT
+    </a>
+
+    <!-- TELEGRAM JOIN -->
+    <div class="telegram-box">
+        <p style="margin-bottom:10px; color:#fff;">👉👉👇👇 Join our Telegram channel for All Sports Links</p>
+        <a href="https://t.me/+14O_azoxb-U4MDVl" class="telegram-link">
+            <i class="fa-brands fa-telegram" style="font-size: 30px;"></i> Join Channel
+        </a>
+    </div>
+
+    <!-- BOTTOM ADS SECTION (Repeated 3 times as requested) -->
+    <div class="ad-bottom">
+        <ins style="width: 728px;height:90px" data-width="728" data-height="90" class="y79ef11e6ed" data-domain="//data527.click" data-affquery="/fdcbf425786dd32dbf0a/79ef11e6ed/?placementName=default"><script src="//data527.click/js/responsive.js" async></script></ins> 
+    </div>
+    <div class="ad-bottom">
+        <ins style="width: 728px;height:90px" data-width="728" data-height="90" class="y79ef11e6ed" data-domain="//data527.click" data-affquery="/fdcbf425786dd32dbf0a/79ef11e6ed/?placementName=default"><script src="//data527.click/js/responsive.js" async></script></ins> 
+    </div>
+    <div class="ad-bottom">
+        <ins style="width: 728px;height:90px" data-width="728" data-height="90" class="y79ef11e6ed" data-domain="//data527.click" data-affquery="/fdcbf425786dd32dbf0a/79ef11e6ed/?placementName=default"><script src="//data527.click/js/responsive.js" async></script></ins> 
+    </div>
+
+    <!-- HISTATS CODE -->
+    <!-- Histats.com  START  (aync)-->
+    <script type="text/javascript">var _Hasync= _Hasync|| [];
+    _Hasync.push(['Histats.start', '1,4879532,4,0,0,0,00010000']);
+    _Hasync.push(['Histats.fasi', '1']);
+    _Hasync.push(['Histats.track_hits', '']);
+    (function() {
+    var hs = document.createElement('script'); hs.type = 'text/javascript'; hs.async = true;
+    hs.src = ('//s10.histats.com/js15_as.js');
+    (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(hs);
+    })();</script>
+    <noscript><a href="/" target="_blank"><img  src="//sstatic1.histats.com/0.gif?4879532&101" alt="hit counter script" border="0"></a></noscript>
+    <!-- Histats.com  END  -->
+
+    <script>
+        // Direct Link URL
+        const directLink = "https://cjewz.com/af?o=90e6a262cca6f727440726dc5cbb1346:2881398a1b42c91c73977bdfcc022b7e&img=328&kw=329";
+
+        // Image Slider Logic
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.slide-img');
+        
+        function showSlides() {
+            slides.forEach(slide => slide.classList.remove('active'));
+            slideIndex++;
+            if (slideIndex > slides.length) {slideIndex = 1}
+            slides[slideIndex-1].classList.add('active');
+            setTimeout(showSlides, 3000); // Change image every 3 seconds
+        }
+        showSlides();
+
+        // Click Logic for Player
+        function handleClick() {
+            // Show loading spinner
+            document.getElementById('loadingScreen').style.display = 'flex';
+            
+            // Wait 1 second then redirect
+            setTimeout(function() {
+                window.location.href = directLink;
+            }, 1000); // 1000ms = 1 second
+        }
+    </script>
+</body>
+</html>
